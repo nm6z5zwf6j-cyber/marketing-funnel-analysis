@@ -1,6 +1,6 @@
 import csv
 import sqlite3
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 FIELDS = ('week', 'channel', 'visits', 'signups', 'orders', 'spend_cents', 'revenue_cents')
@@ -32,6 +32,9 @@ def load(path):
         seen.add(key)
     if len(rows) != len({r['week'] for r in rows}) * len(CHANNELS):
         raise ValueError('missing channel for a week')
+    weeks = sorted({date.fromisoformat(r['week']) for r in rows})
+    if any(b - a != timedelta(days=7) for a, b in zip(weeks, weeks[1:])):
+        raise ValueError('missing week in observed interval')
     return rows
 
 def summarize(rows):

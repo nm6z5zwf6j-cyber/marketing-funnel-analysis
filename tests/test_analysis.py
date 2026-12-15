@@ -27,6 +27,12 @@ class FunnelTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load(self.write_rows(changed))
 
+    def test_complete_missing_week_is_rejected(self):
+        rows = load(ROOT / 'data' / 'weekly_funnel.csv')
+        rows = [r for r in rows if r['week'] != '2026-01-12']
+        with self.assertRaisesRegex(ValueError, 'missing week'):
+            load(self.write_rows(rows))
+
     def test_invalid_funnel(self):
         for field, value in [('orders','99999'), ('spend_cents','-1'), ('week','2026-01-06')]:
             rows = load(ROOT / 'data' / 'weekly_funnel.csv')
