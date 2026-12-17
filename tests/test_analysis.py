@@ -33,6 +33,15 @@ class FunnelTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'missing week'):
             load(self.write_rows(rows))
 
+    def test_malformed_csv_rows_are_rejected(self):
+        original = (ROOT / 'data' / 'weekly_funnel.csv').read_text(encoding='utf-8-sig').splitlines()
+        for line in (original[1] + ',unexpected', original[1].rsplit(',', 1)[0]):
+            with self.subTest(line=line), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / 'data.csv'
+                path.write_text('\n'.join([original[0], line] + original[2:]) + '\n', encoding='utf-8')
+                with self.assertRaisesRegex(ValueError, 'incorrect number of columns'):
+                    load(path)
+
     def test_invalid_funnel(self):
         for field, value in [('orders','99999'), ('spend_cents','-1'), ('week','2026-01-06')]:
             rows = load(ROOT / 'data' / 'weekly_funnel.csv')

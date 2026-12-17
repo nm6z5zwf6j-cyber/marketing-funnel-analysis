@@ -16,6 +16,8 @@ def load(path):
         raise ValueError('empty dataset')
     seen = set()
     for r in rows:
+        if None in r or any(value is None for value in r.values()):
+            raise ValueError('incorrect number of columns')
         week = date.fromisoformat(r['week'])
         if week.weekday() != 0 or week.isoformat() != r['week'] or r['channel'] not in CHANNELS:
             raise ValueError('invalid week or channel')
